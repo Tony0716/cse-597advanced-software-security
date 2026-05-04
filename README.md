@@ -10,6 +10,37 @@ It also evaluates two defenses: fixed-length padding and stochastic compaction.
 
 ---
 
+## Reproduce Everything in One Command
+
+After completing the environment setup in Part 1 below, run:
+
+```bash
+chmod +x run_all.sh
+./run_all.sh
+```
+
+This script runs all four phases automatically (build → watcher → workload → analyzer)
+and saves all results to `snapshots_p1/` through `snapshots_p4/`.
+Total runtime: approximately 15–20 minutes.
+
+---
+
+## Report Claims → Artifact Mapping
+
+| Report Claim | How to Reproduce | Output Location |
+|---|---|---|
+| SST lineage graph recovered without decryption | `./run_all.sh` or run Phase 2 manually | Printed by `phase2_analyzer.py`; saved to `snapshots_p2/lineage_p2.json` |
+| L_sv reaches 0.29–0.32 during compaction events | Run Phase 3 uniform, check analyzer output | `snapshots_p3/phase3_results.json` → `series[*].l_sv` |
+| ASR = 62.2% (above 50% random baseline) | Run Phase 3 uniform, check analyzer output | `snapshots_p3/phase3_results.json` → `asr` |
+| WAL bimodality separation ratio ~25.5× | Run Phase 3, see WAL section of analyzer | Printed by `phase3_analyzer.py` → section [2] |
+| Metadata fingerprint spread of ~462 keys | Run Phase 3, see section [5] of analyzer | Printed by `phase3_analyzer.py` → section [5] |
+| Padding eliminates Vector 1 (WAL sep ratio → 1.0×) | Run Phase 4 padding, check comparison table | `snapshots_p4/phase4_results.json` → printed by `phase4_analyzer.py` |
+| Padding eliminates Vector 3 (L_sv → ~0.02) | Run Phase 4 padding, check comparison table | `snapshots_p4/phase4_results.json` → `series[*].l_sv` |
+| Stochastic compaction reduces OCC | Run Phase 4 stochastic, compare OCC to Phase 3 | `snapshots_p4/phase4_results.json` → `occ` |
+| Storage overhead of padding is ~7× | Run Phase 4 padding, see binary output | Printed by `phase4_leakage` at end of run |
+
+---
+
 ## Part 1 — Environment Setup
 
 ### 1.1 Tested Platform
